@@ -18,7 +18,7 @@ def instruction():
     print("you must guess the number which is between 1 and 100, try to guess in the least amount of tries possible!")
 while True:
     print(f"""
-    --------menu----------
+    --------number guesser game----------
       1. play game
       2. instructions
       3. exit
@@ -31,4 +31,5 @@ while True:
     elif choice == 3:
         print("goodbye!")
         break
-    
+    else:
+        print("invalid")

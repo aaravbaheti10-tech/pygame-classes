@@ -1,0 +1,6 @@
+#assignment no.2
+principal=int(input("what is the amount?"))
+rate=int(input("what is the rate of intrest?"))
+time=int(input("how long is it?"))
+total=principal*rate*time/100
+print("your total is:",total)
