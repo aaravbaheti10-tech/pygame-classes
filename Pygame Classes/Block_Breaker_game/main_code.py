@@ -2,11 +2,18 @@ import pygame
 pygame.init()
 
 
+font = pygame.font.Font(None,35)
+score = 0
+lives = 5
+hit_sound = pygame.mixer.Sound(r"C:\Users\aarav\Desktop\Python\Pygame Classes\Block_Breaker_game\hit_sound.wav")
 width = 1000
 height = 700
 bg = pygame.image.load(r"C:\Users\aarav\Desktop\Python\Pygame Classes\Background.png")
 bgscaled = pygame.transform.scale(bg,(width,height))
 screen = pygame.display.set_mode((width,height))
+
+pygame.mixer.music.load(r"C:\Users\aarav\Desktop\Python\Pygame Classes\Block_Breaker_game\bg_game.mp3")
+pygame.mixer.music.play(-1)
 
 running = True
 
@@ -44,27 +51,33 @@ class Ball(pygame.sprite.Sprite):
             self.vely =-self.vely
         if self.rect.right>=width or self.rect.left<=0:
             self.velx = -self.velx
-
-        
     def update(self):
         self.move()
 
+    def lose_live(self):
+        global lives
+        if self.rect.bottom >= height:
+            lives-=1
+
 class Brick(pygame.sprite.Sprite):
 
-    def __init__(self):
+    def __init__(self,x,y):
         super().__init__()
         self.image = pygame.image.load(r"C:\Users\aarav\Desktop\Python\Pygame Classes\brick.png")
-        self.image = pygame.transform.scale(self.image,(50,50))
-        self.rect = self.image.get_rect(center = (width//2,height//2))
+        self.image = pygame.transform.scale(self.image,(100,50))
+        self.rect = self.image.get_rect( topleft = (x,y))
 
 ball = Ball()
 platform = Platform()
 
-brick = Brick()
-
 brickg = pygame.sprite.Group()
 platformg = pygame.sprite.Group()
 ballg = pygame.sprite.Group()
+
+for i in range(5):
+    for j in range(8):
+        brick = Brick(50+j*(120),50+i*(80))
+        brickg.add(brick)
 
 brickg.add(brick)
 platformg.add(platform)
@@ -77,19 +90,30 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    hitbricks = pygame.sprite.spritecollide(ball,brickg,False)
-    for brick in hitbricks:
-        if ball.rect.top>=brick.rect.bottom:
-            ball.vely = -ball.vely
+    renderfont_score = font.render(f"Score: {score}",False,"White")
+    renderfont_lives = font.render(f"Lives: {lives}",False,"White")
+
+
+    if pygame.sprite.spritecollide(ball,brickg,False):
+        ball.vely = -ball.vely
+        hit_sound.play()
+        score+=100
+ #       if ball.rect.top>=brick.rect.bottom:
+ #          ball.vely = -ball.vely
     
     if pygame.sprite.spritecollide(platform,ballg,False):
         ball.vely = -ball.vely
+        hit_sound.play()
+        score+=50
+
+
     screen.fill("black")
 
     platformg.draw(screen)
     ballg.draw(screen)
     brickg.draw(screen)
-
+    screen.blit(renderfont_score,(0,0))
+    screen.blit(renderfont_lives,(width-100,0))
     ballg.update()
     platformg.update()
 
