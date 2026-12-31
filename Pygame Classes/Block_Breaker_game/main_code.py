@@ -4,7 +4,7 @@ pygame.init()
 
 font = pygame.font.Font(None,35)
 score = 0
-lives = 5
+lives = 7
 hit_sound = pygame.mixer.Sound(r"C:\Users\aarav\Desktop\Python\Pygame Classes\Block_Breaker_game\hit_sound.wav")
 width = 1000
 height = 700
@@ -53,6 +53,7 @@ class Ball(pygame.sprite.Sprite):
             self.velx = -self.velx
     def update(self):
         self.move()
+        self.lose_live()
 
     def lose_live(self):
         global lives
@@ -94,7 +95,7 @@ while running:
     renderfont_lives = font.render(f"Lives: {lives}",False,"White")
 
 
-    if pygame.sprite.spritecollide(ball,brickg,False):
+    if pygame.sprite.spritecollide(ball,brickg,True):
         ball.vely = -ball.vely
         hit_sound.play()
         score+=100
@@ -105,6 +106,9 @@ while running:
         ball.vely = -ball.vely
         hit_sound.play()
         score+=50
+
+    if lives == 0:
+        running = False
 
 
     screen.fill("black")
